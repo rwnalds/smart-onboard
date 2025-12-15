@@ -2,29 +2,55 @@ import { getSubmissions } from "@/app/actions";
 import FlowBuilder from "@/components/FlowBuilder";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
-import { AgencyConfig, FlowConfig, Submission, User, UserOrganization } from "@/types";
 import {
-    Briefcase,
-    Building2,
-    Check,
-    Copy,
-    ExternalLink,
-    FileText,
-    GitBranch,
-    Hash,
-    MessageCircle,
-    Palette,
-    Play,
-    Save,
-    Target,
-    Users
+  AgencyConfig,
+  FlowConfig,
+  Submission,
+  User,
+  UserOrganization,
+} from "@/types";
+import {
+  Briefcase,
+  Building2,
+  Check,
+  Code,
+  Copy,
+  ExternalLink,
+  FileText,
+  GitBranch,
+  Hash,
+  MessageCircle,
+  Palette,
+  Play,
+  Save,
+  Target,
+  Users,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
@@ -65,14 +91,19 @@ const AdminDashboard: React.FC<Props> = ({
   }, [organization.id]);
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >
   ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     setIsSaved(false);
   };
 
-  const handleThemeChange = (key: keyof AgencyConfig["theme"], value: string) => {
+  const handleThemeChange = (
+    key: keyof AgencyConfig["theme"],
+    value: string
+  ) => {
     setFormData((prev) => ({
       ...prev,
       theme: { ...prev.theme, [key]: value },
@@ -140,16 +171,72 @@ const AdminDashboard: React.FC<Props> = ({
                   onClick={copyLink}
                   className="shrink-0"
                 >
-                  {isCopied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                  {isCopied ? (
+                    <Check className="h-4 w-4" />
+                  ) : (
+                    <Copy className="h-4 w-4" />
+                  )}
                 </Button>
                 <Button
                   variant="outline"
                   size="icon"
-                  onClick={() => window.open(formUrl, '_blank')}
+                  onClick={() => window.open(formUrl, "_blank")}
                   className="shrink-0"
                 >
                   <ExternalLink className="h-4 w-4" />
                 </Button>
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Button variant="outline" size="icon" className="shrink-0">
+                      <Code className="h-4 w-4" />
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-md">
+                    <DialogHeader>
+                      <DialogTitle>Embed on your website</DialogTitle>
+                    </DialogHeader>
+                    <div className="space-y-4">
+                      <p className="text-sm text-muted-foreground">
+                        Copy and paste this code snippet into your
+                        website&apos;s HTML where you want the button to appear.
+                      </p>
+                      <div className="relative rounded-md bg-muted p-4">
+                        <pre className="text-xs overflow-x-auto whitespace-pre-wrap break-all font-mono">
+                          {`<script src="${window.location.origin}/embed.js"></script>
+<script>
+  SmartOnboard.init({
+    selector: "#your-button-id",
+    slug: "${organization.slug}",
+  });
+</script>`}
+                        </pre>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="absolute top-2 right-2 h-8 w-8"
+                          onClick={() => {
+                            const code = `<script src="${window.location.origin}/embed.js"></script>
+<script>
+  SmartOnboard.init({
+    selector: "#your-button-id",
+    slug: "${organization.slug}",
+  });
+</script>`;
+                            navigator.clipboard.writeText(code);
+                            setIsCopied(true);
+                            setTimeout(() => setIsCopied(false), 2000);
+                          }}
+                        >
+                          {isCopied ? (
+                            <Check className="h-4 w-4" />
+                          ) : (
+                            <Copy className="h-4 w-4" />
+                          )}
+                        </Button>
+                      </div>
+                    </div>
+                  </DialogContent>
+                </Dialog>
               </div>
               <Button onClick={onStart} className="w-full sm:w-auto">
                 <Play className="h-4 w-4 mr-2" />
@@ -184,7 +271,7 @@ const AdminDashboard: React.FC<Props> = ({
                     placeholder="Acme Design Studio"
                   />
                   <p className="text-xs text-muted-foreground">
-                    Your agency's name as clients will see it
+                    Your agency&apos;s name as clients will see it
                   </p>
                 </div>
 
@@ -238,7 +325,8 @@ const AdminDashboard: React.FC<Props> = ({
                   placeholder="E-commerce store owners making $10k+ monthly"
                 />
                 <p className="text-xs text-muted-foreground">
-                  Who are your ideal clients? This helps tailor questions to their context
+                  Who are your ideal clients? This helps tailor questions to
+                  their context
                 </p>
               </div>
             </CardContent>
@@ -271,7 +359,8 @@ const AdminDashboard: React.FC<Props> = ({
                   className="resize-none"
                 />
                 <p className="text-xs text-muted-foreground">
-                  What key information do you need to qualify and serve clients effectively?
+                  What key information do you need to qualify and serve clients
+                  effectively?
                 </p>
               </div>
 
@@ -294,7 +383,9 @@ const AdminDashboard: React.FC<Props> = ({
                       <SelectItem value="Professional & Formal">
                         Professional & Formal
                       </SelectItem>
-                      <SelectItem value="Friendly & Casual">Friendly & Casual</SelectItem>
+                      <SelectItem value="Friendly & Casual">
+                        Friendly & Casual
+                      </SelectItem>
                       <SelectItem value="Enthusiastic & Energetic">
                         Enthusiastic & Energetic
                       </SelectItem>
@@ -337,7 +428,9 @@ const AdminDashboard: React.FC<Props> = ({
                 <Palette className="h-5 w-5 text-muted-foreground" />
                 <CardTitle>Brand Colors</CardTitle>
               </div>
-              <CardDescription>Match the form to your brand identity</CardDescription>
+              <CardDescription>
+                Match the form to your brand identity
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               {/* Color Preview */}
@@ -373,7 +466,10 @@ const AdminDashboard: React.FC<Props> = ({
               {/* Color Pickers */}
               <div className="grid gap-6 sm:grid-cols-3">
                 <div className="space-y-2">
-                  <Label htmlFor="primaryColor" className="flex items-center gap-2">
+                  <Label
+                    htmlFor="primaryColor"
+                    className="flex items-center gap-2"
+                  >
                     <div
                       className="w-4 h-4 rounded border"
                       style={{ backgroundColor: formData.theme.primaryColor }}
@@ -385,13 +481,17 @@ const AdminDashboard: React.FC<Props> = ({
                       id="primaryColor"
                       type="color"
                       value={formData.theme.primaryColor}
-                      onChange={(e) => handleThemeChange("primaryColor", e.target.value)}
+                      onChange={(e) =>
+                        handleThemeChange("primaryColor", e.target.value)
+                      }
                       className="w-14 h-10 cursor-pointer p-1"
                     />
                     <Input
                       type="text"
                       value={formData.theme.primaryColor}
-                      onChange={(e) => handleThemeChange("primaryColor", e.target.value)}
+                      onChange={(e) =>
+                        handleThemeChange("primaryColor", e.target.value)
+                      }
                       className="flex-1 font-mono text-xs"
                     />
                   </div>
@@ -401,10 +501,15 @@ const AdminDashboard: React.FC<Props> = ({
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="backgroundColor" className="flex items-center gap-2">
+                  <Label
+                    htmlFor="backgroundColor"
+                    className="flex items-center gap-2"
+                  >
                     <div
                       className="w-4 h-4 rounded border"
-                      style={{ backgroundColor: formData.theme.backgroundColor }}
+                      style={{
+                        backgroundColor: formData.theme.backgroundColor,
+                      }}
                     />
                     Background
                   </Label>
@@ -433,7 +538,10 @@ const AdminDashboard: React.FC<Props> = ({
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="textColor" className="flex items-center gap-2">
+                  <Label
+                    htmlFor="textColor"
+                    className="flex items-center gap-2"
+                  >
                     <div
                       className="w-4 h-4 rounded border"
                       style={{ backgroundColor: formData.theme.textColor }}
@@ -445,13 +553,17 @@ const AdminDashboard: React.FC<Props> = ({
                       id="textColor"
                       type="color"
                       value={formData.theme.textColor}
-                      onChange={(e) => handleThemeChange("textColor", e.target.value)}
+                      onChange={(e) =>
+                        handleThemeChange("textColor", e.target.value)
+                      }
                       className="w-14 h-10 cursor-pointer p-1"
                     />
                     <Input
                       type="text"
                       value={formData.theme.textColor}
-                      onChange={(e) => handleThemeChange("textColor", e.target.value)}
+                      onChange={(e) =>
+                        handleThemeChange("textColor", e.target.value)
+                      }
                       className="flex-1 font-mono text-xs"
                     />
                   </div>
@@ -486,10 +598,13 @@ const AdminDashboard: React.FC<Props> = ({
             <div>
               <div className="flex items-center gap-2 mb-2">
                 <GitBranch className="h-5 w-5 text-muted-foreground" />
-                <h2 className="text-xl font-semibold text-foreground">Visual Flow Builder</h2>
+                <h2 className="text-xl font-semibold text-foreground">
+                  Visual Flow Builder
+                </h2>
               </div>
               <p className="text-sm text-muted-foreground">
-                Create a step-by-step sequence for your onboarding flow. The AI will prioritize gathering information based on your flow stages.
+                Create a step-by-step sequence for your onboarding flow. The AI
+                will prioritize gathering information based on your flow stages.
               </p>
             </div>
 
@@ -521,7 +636,8 @@ const AdminDashboard: React.FC<Props> = ({
             <Card>
               <CardContent className="flex flex-col items-center justify-center py-12">
                 <p className="text-muted-foreground text-center">
-                  No submissions yet. Share your form to start collecting responses.
+                  No submissions yet. Share your form to start collecting
+                  responses.
                 </p>
                 <Button onClick={copyLink} variant="outline" className="mt-4">
                   <Copy className="h-4 w-4 mr-2" />
@@ -537,20 +653,28 @@ const AdminDashboard: React.FC<Props> = ({
                     <div className="flex items-start justify-between">
                       <div>
                         <CardTitle className="text-lg">
-                          {submission.clientName || `Submission ${submission.id.slice(0, 8)}`}
+                          {submission.clientName ||
+                            `Submission ${submission.id.slice(0, 8)}`}
                         </CardTitle>
                         <CardDescription>
-                          {new Date(submission.timestamp).toLocaleDateString()} at{' '}
+                          {new Date(submission.timestamp).toLocaleDateString()}{" "}
+                          at{" "}
                           {new Date(submission.timestamp).toLocaleTimeString()}
                         </CardDescription>
                       </div>
-                      <Badge variant="secondary">{submission.answers.length} answers</Badge>
+                      <Badge variant="secondary">
+                        {submission.answers.length} answers
+                      </Badge>
                     </div>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div>
-                      <Label className="text-sm font-semibold">AI Summary</Label>
-                      <p className="text-sm text-muted-foreground mt-1">{submission.summary}</p>
+                      <Label className="text-sm font-semibold">
+                        AI Summary
+                      </Label>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        {submission.summary}
+                      </p>
                     </div>
 
                     <Separator />
@@ -559,10 +683,12 @@ const AdminDashboard: React.FC<Props> = ({
                       <Label className="text-sm font-semibold">Responses</Label>
                       {submission.answers.map((answer, idx) => (
                         <div key={idx} className="space-y-1">
-                          <p className="text-sm font-medium">{answer.questionText}</p>
+                          <p className="text-sm font-medium">
+                            {answer.questionText}
+                          </p>
                           <p className="text-sm text-muted-foreground">
                             {Array.isArray(answer.value)
-                              ? answer.value.join(', ')
+                              ? answer.value.join(", ")
                               : String(answer.value)}
                           </p>
                         </div>

@@ -197,7 +197,9 @@ const FormInput: React.FC<Props> = ({
                         : {}
                     }
                     className={`h-6 w-6 rounded border-2 mr-4 flex items-center justify-center transition-colors
-                      ${isSelected ? "text-primary-foreground" : "border-input"}`}
+                      ${
+                        isSelected ? "text-primary-foreground" : "border-input"
+                      }`}
                   >
                     {isSelected && <Check className="h-4 w-4" />}
                   </div>

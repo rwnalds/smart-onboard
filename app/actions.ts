@@ -1,8 +1,22 @@
-'use server';
+"use server";
 
-import { db, users, organizations, organizationMembers, agencyConfigs, submissions, answers } from '@/db';
-import { eq, desc, and } from 'drizzle-orm';
-import { Answer, Submission, AgencyConfig as AgencyConfigType, Organization, UserOrganization } from '@/types';
+import {
+  agencyConfigs,
+  answers,
+  db,
+  organizationMembers,
+  organizations,
+  submissions,
+  users,
+} from "@/db";
+import {
+  AgencyConfig as AgencyConfigType,
+  Answer,
+  Organization,
+  Submission,
+  UserOrganization,
+} from "@/types";
+import { and, desc, eq } from "drizzle-orm";
 
 // User operations
 export async function upsertUser(userData: {
@@ -29,11 +43,14 @@ export async function upsertUser(userData: {
 
 // Helper function to generate slug from name
 function generateSlug(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
-    + '-' + Math.random().toString(36).substring(2, 10);
+  return (
+    name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") +
+    "-" +
+    Math.random().toString(36).substring(2, 10)
+  );
 }
 
 // Organization operations
@@ -58,7 +75,7 @@ export async function createOrganization(
   await db.insert(organizationMembers).values({
     organizationId: organization.id,
     userId,
-    role: 'owner',
+    role: "owner",
   });
 
   return {
@@ -70,7 +87,9 @@ export async function createOrganization(
   };
 }
 
-export async function getUserOrganizations(userId: string): Promise<UserOrganization[]> {
+export async function getUserOrganizations(
+  userId: string
+): Promise<UserOrganization[]> {
   const memberships = await db
     .select({
       id: organizations.id,
@@ -81,21 +100,26 @@ export async function getUserOrganizations(userId: string): Promise<UserOrganiza
       updatedAt: organizations.updatedAt,
     })
     .from(organizationMembers)
-    .innerJoin(organizations, eq(organizationMembers.organizationId, organizations.id))
+    .innerJoin(
+      organizations,
+      eq(organizationMembers.organizationId, organizations.id)
+    )
     .where(eq(organizationMembers.userId, userId))
     .orderBy(desc(organizations.createdAt));
 
-  return memberships.map(m => ({
+  return memberships.map((m) => ({
     id: m.id,
     name: m.name,
     slug: m.slug,
-    role: m.role as 'owner' | 'admin' | 'member',
+    role: m.role as "owner" | "admin" | "member",
     createdAt: m.createdAt,
     updatedAt: m.updatedAt,
   }));
 }
 
-export async function getOrganizationBySlug(slug: string): Promise<Organization | null> {
+export async function getOrganizationBySlug(
+  slug: string
+): Promise<Organization | null> {
   const [organization] = await db
     .select()
     .from(organizations)
@@ -261,8 +285,8 @@ export async function saveSubmission(
   // Try to find a name in the answers to label the submission
   const nameAnswer = answersData.find(
     (a) =>
-      a.questionText.toLowerCase().includes('name') ||
-      a.questionText.toLowerCase().includes('who')
+      a.questionText.toLowerCase().includes("name") ||
+      a.questionText.toLowerCase().includes("who")
   );
 
   const submissionId = crypto.randomUUID();
@@ -305,7 +329,9 @@ export async function saveSubmission(
   };
 }
 
-export async function getSubmissions(organizationId: string): Promise<Submission[]> {
+export async function getSubmissions(
+  organizationId: string
+): Promise<Submission[]> {
   const submissionsData = await db
     .select()
     .from(submissions)
@@ -337,5 +363,7 @@ export async function getSubmissions(organizationId: string): Promise<Submission
 }
 
 export async function clearSubmissions(organizationId: string) {
-  await db.delete(submissions).where(eq(submissions.organizationId, organizationId));
+  await db
+    .delete(submissions)
+    .where(eq(submissions.organizationId, organizationId));
 }

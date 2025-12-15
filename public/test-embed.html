@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Embed Test</title>
+  </head>
+  <body
+    style="
+      font-family: sans-serif;
+      padding: 50px;
+      text-align: center;
+      background-color: #f0fdf4;
+    "
+  >
+    <h1>Welcome to My Website</h1>
+    <p>This is a test page to demonstrate the embeddable Smart Onboard form.</p>
+
+    <button
+      id="start-onboarding"
+      style="
+        background-color: #166534;
+        color: white;
+        padding: 12px 24px;
+        font-size: 18px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+      "
+    >
+      Get Started
+    </button>
+
+    <!-- Embed Script -->
+    <script src="/embed.js"></script>
+    <script>
+      SmartOnboard.init({
+        selector: "#start-onboarding",
+        slug: "comet-ai-x1lt7fyl", // Replace with an actual slug if needed
+        baseUrl: window.location.origin, // Use current origin for testing
+      });
+    </script>
+  </body>
+</html>
