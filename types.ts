@@ -14,6 +14,18 @@ export interface ThemeConfig {
   textColor: string;
 }
 
+export interface FlowBlock {
+  id: string;
+  title: string;
+  description: string;
+  informationGoals: string[];
+}
+
+export interface FlowConfig {
+  blocks: FlowBlock[];
+  edges: { source: string; target: string }[];
+}
+
 export interface AgencyConfig {
   slug?: string; // Unique identifier for public form URL
   name: string;
@@ -24,6 +36,7 @@ export interface AgencyConfig {
   targetAudience: string; // Context for who the client is
   maxQuestions: number; // Hard limit on conversation length
   theme: ThemeConfig; // Visual customization
+  flowConfig?: FlowConfig; // Visual flow builder configuration
 }
 
 export interface QuestionData {
@@ -64,4 +77,28 @@ export interface User {
   name: string;
   email: string;
   avatar: string;
+}
+
+export interface Organization {
+  id: string;
+  name: string;
+  slug: string;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+export interface OrganizationMember {
+  id: number;
+  organizationId: string;
+  userId: string;
+  role: 'owner' | 'admin' | 'member';
+  createdAt?: Date;
+}
+
+export interface OrganizationWithConfig extends Organization {
+  config?: AgencyConfig;
+}
+
+export interface UserOrganization extends Organization {
+  role: 'owner' | 'admin' | 'member';
 }

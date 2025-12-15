@@ -3,22 +3,22 @@
 import { use, useState, useEffect } from 'react';
 import OnboardingFlow from '@/components/OnboardingFlow';
 import { AgencyConfig } from '@/types';
-import { getAgencyConfigBySlug } from '@/app/actions';
+import { getAgencyConfigByOrgSlug } from '@/app/actions';
 
 export default function PublicOnboardingPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
   const [config, setConfig] = useState<AgencyConfig | null>(null);
-  const [userId, setUserId] = useState<string | null>(null);
+  const [organizationId, setOrganizationId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const loadConfig = async () => {
       try {
-        const data = await getAgencyConfigBySlug(slug);
+        const data = await getAgencyConfigByOrgSlug(slug);
         if (data) {
           setConfig(data.config);
-          setUserId(data.userId);
+          setOrganizationId(data.organizationId);
         } else {
           setError('Onboarding form not found');
         }
@@ -44,7 +44,7 @@ export default function PublicOnboardingPage({ params }: { params: Promise<{ slu
     );
   }
 
-  if (error || !config || !userId) {
+  if (error || !config || !organizationId) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="text-center max-w-md mx-auto p-8">
@@ -60,7 +60,7 @@ export default function PublicOnboardingPage({ params }: { params: Promise<{ slu
     <OnboardingFlow
       config={config}
       mode="client"
-      userId={userId}
+      organizationId={organizationId}
     />
   );
 }

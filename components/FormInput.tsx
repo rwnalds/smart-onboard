@@ -1,6 +1,6 @@
+import { InputType } from "@/types";
 import { Calendar, Check } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { InputType } from "@/types";
 
 interface Props {
   type: InputType;
@@ -139,7 +139,7 @@ const FormInput: React.FC<Props> = ({
                       : {}
                   }
                   className={`h-6 w-6 rounded-full border-2 mr-4 flex items-center justify-center
-                    ${isSelected ? "text-white" : "border-gray-300"}`}
+                    ${isSelected ? "text-primary-foreground" : "border-input"}`}
                 >
                   {isSelected && <Check className="h-3 w-3" />}
                 </div>
@@ -197,7 +197,7 @@ const FormInput: React.FC<Props> = ({
                         : {}
                     }
                     className={`h-6 w-6 rounded border-2 mr-4 flex items-center justify-center transition-colors
-                      ${isSelected ? "text-white" : "border-gray-300"}`}
+                      ${isSelected ? "text-primary-foreground" : "border-input"}`}
                   >
                     {isSelected && <Check className="h-4 w-4" />}
                   </div>
@@ -241,7 +241,7 @@ const FormInput: React.FC<Props> = ({
                                 ${
                                   isSelected
                                     ? ""
-                                    : "border-gray-200 hover:bg-black/5 opacity-70 hover:opacity-100"
+                                    : "border-border hover:bg-accent hover:text-accent-foreground opacity-70 hover:opacity-100"
                                 }`}
               >
                 {opt}

@@ -1,19 +1,24 @@
-import { ArrowRight, CheckCircle2, Loader2, Sparkles } from "lucide-react";
-import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
-import { AgencyConfig, Answer, InputType, SessionState } from "@/types";
-import { generateNextQuestion } from "@/services/geminiService";
 import { saveSubmission as saveSubmissionDB } from "@/app/actions";
+import { generateNextQuestion } from "@/services/geminiService";
+import { AgencyConfig, Answer, InputType, SessionState } from "@/types";
+import { ArrowRight, CheckCircle2, Loader2, Sparkles } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 import FormInput from "./FormInput";
 
 interface Props {
   config: AgencyConfig;
   mode: "preview" | "client";
   onExit?: () => void;
-  userId?: string;
+  organizationId?: string;
 }
 
-const OnboardingFlow: React.FC<Props> = ({ config, mode, onExit, userId }) => {
+const OnboardingFlow: React.FC<Props> = ({
+  config,
+  mode,
+  onExit,
+  organizationId,
+}) => {
   const [session, setSession] = useState<SessionState>({
     answers: [],
     currentQuestion: null,
@@ -21,11 +26,15 @@ const OnboardingFlow: React.FC<Props> = ({ config, mode, onExit, userId }) => {
     isComplete: false,
   });
 
-  const [currentAnswer, setCurrentAnswer] = useState<any>("");
+  const [currentAnswer, setCurrentAnswer] = useState<Answer["value"]>([]);
+  const initialized = useRef(false);
 
   // Initialize first question
   useEffect(() => {
-    loadNextQuestion([]);
+    if (!initialized.current) {
+      initialized.current = true;
+      loadNextQuestion([]);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -42,8 +51,12 @@ const OnboardingFlow: React.FC<Props> = ({ config, mode, onExit, userId }) => {
       }));
 
       // If complete and in client mode, save immediately
-      if (nextQ.isComplete && mode === "client" && userId) {
-        await saveSubmissionDB(userId, history, nextQ.summary || "No summary generated.");
+      if (nextQ.isComplete && mode === "client" && organizationId) {
+        await saveSubmissionDB(
+          organizationId,
+          history,
+          nextQ.summary || "No summary generated."
+        );
       }
 
       // Reset input state
@@ -89,34 +102,80 @@ const OnboardingFlow: React.FC<Props> = ({ config, mode, onExit, userId }) => {
   if (session.isComplete && session.currentQuestion) {
     if (mode === "client") {
       return (
-        <div
-          className="min-h-screen flex flex-col items-center justify-center p-6 text-center animate-fade-in-up"
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          className="min-h-screen flex flex-col items-center justify-center p-6 text-center"
           style={{ backgroundColor: backgroundColor, color: textColor }}
         >
-          <div className="max-w-xl w-full">
-            <div
-              className="mx-auto h-24 w-24 rounded-full flex items-center justify-center mb-8 opacity-20"
-              style={{ backgroundColor: primaryColor }}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            className="max-w-2xl w-full space-y-8"
+          >
+            {/* Animated checkmark */}
+            <motion.div
+              initial={{ scale: 0, rotate: -180 }}
+              animate={{ scale: 1, rotate: 0 }}
+              transition={{
+                delay: 0.3,
+                duration: 0.6,
+                type: "spring",
+                stiffness: 200,
+              }}
+              className="mx-auto"
             >
-              <CheckCircle2
-                className="h-12 w-12"
-                style={{ color: primaryColor, opacity: 5 }}
-              />
-            </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-6 tracking-tight">
-              Thank you!
-            </h1>
-            <p className="text-xl mb-8 font-light opacity-70">
-              Your information has been received. Our team at{" "}
-              <span className="font-semibold">{config.name}</span> will review
-              your needs and get back to you shortly.
-            </p>
-            <div
-              className="w-16 h-1 mx-auto rounded-full"
+              <div
+                className="mx-auto h-20 w-20 rounded-full flex items-center justify-center shadow-lg"
+                style={{ backgroundColor: primaryColor }}
+              >
+                <CheckCircle2 className="h-11 w-11 text-white" />
+              </div>
+            </motion.div>
+
+            {/* Thank you text */}
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.5, duration: 0.5 }}
+              className="space-y-4"
+            >
+              <h1 className="text-5xl md:text-6xl font-bold tracking-tight">
+                Thank you!
+              </h1>
+              <p className="text-xl md:text-2xl font-light opacity-80 max-w-lg mx-auto leading-relaxed">
+                Your responses have been submitted successfully.
+              </p>
+            </motion.div>
+
+            {/* Company message */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.7, duration: 0.5 }}
+              className="pt-4"
+            >
+              <p className="text-lg opacity-70">
+                Our team at{" "}
+                <span className="font-semibold">
+                  {config.name || "our company"}
+                </span>{" "}
+                will review your information and get back to you shortly.
+              </p>
+            </motion.div>
+
+            {/* Decorative element */}
+            <motion.div
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={{ delay: 0.9, duration: 0.6, ease: "easeOut" }}
+              className="w-24 h-1 mx-auto rounded-full origin-center"
               style={{ backgroundColor: primaryColor }}
-            ></div>
-          </div>
-        </div>
+            />
+          </motion.div>
+        </motion.div>
       );
     }
 
@@ -211,15 +270,13 @@ const OnboardingFlow: React.FC<Props> = ({ config, mode, onExit, userId }) => {
       style={{ backgroundColor: backgroundColor, color: textColor }}
     >
       {/* Progress Bar */}
-      <div
-        className="w-full h-1.5 fixed top-0 left-0 z-50 bg-gray-200"
-      >
+      <div className="w-full h-1.5 fixed top-0 left-0 z-50 bg-gray-200">
         <div
           className="h-full transition-all duration-700 ease-out"
           style={{
             width: `${progress}%`,
             backgroundColor: primaryColor,
-            boxShadow: `0 0 10px ${primaryColor}40`
+            boxShadow: `0 0 10px ${primaryColor}40`,
           }}
         />
       </div>
@@ -255,75 +312,75 @@ const OnboardingFlow: React.FC<Props> = ({ config, mode, onExit, userId }) => {
               transition={{ duration: 0.5, ease: "easeOut" }}
               className="w-full"
             >
-            {/* Question Number/Index */}
-            <div className="flex items-center gap-2 mb-8 font-medium">
-              <span
-                className="text-xs font-bold uppercase tracking-widest px-2 py-1 rounded"
-                style={{
-                  backgroundColor: `${primaryColor}20`,
-                  color: primaryColor,
-                }}
-              >
-                {config.name}
-              </span>
-              <span className="opacity-30">/</span>
-              <span className="text-xs uppercase tracking-widest opacity-40">
-                Question {session.answers.length + 1}
-              </span>
-            </div>
+              {/* Question Number/Index */}
+              <div className="flex items-center gap-2 mb-8 font-medium">
+                <span
+                  className="text-xs font-bold uppercase tracking-widest px-2 py-1 rounded"
+                  style={{
+                    backgroundColor: `${primaryColor}20`,
+                    color: primaryColor,
+                  }}
+                >
+                  {config.name}
+                </span>
+                <span className="opacity-30">/</span>
+                <span className="text-xs uppercase tracking-widest opacity-40">
+                  Question {session.answers.length + 1}
+                </span>
+              </div>
 
-            {/* Question Text */}
-            <h2 className="text-2xl md:text-4xl font-normal mb-4 leading-tight">
-              {session.currentQuestion.text}
-            </h2>
+              {/* Question Text */}
+              <h2 className="text-2xl md:text-4xl font-normal mb-4 leading-tight">
+                {session.currentQuestion.text}
+              </h2>
 
-            {/* Helper Text */}
-            {session.currentQuestion.helperText && (
-              <p className="text-lg mb-10 font-light opacity-60">
-                {session.currentQuestion.helperText}
-              </p>
-            )}
+              {/* Helper Text */}
+              {session.currentQuestion.helperText && (
+                <p className="text-lg mb-10 font-light opacity-60">
+                  {session.currentQuestion.helperText}
+                </p>
+              )}
 
-            {/* Input Component */}
-            <div className="mt-8 mb-12">
-              <FormInput
-                type={session.currentQuestion.type}
-                value={currentAnswer}
-                onChange={setCurrentAnswer}
-                onSubmit={handleSubmitAnswer}
-                options={session.currentQuestion.options}
-                autoFocus={!session.isLoading}
-                primaryColor={primaryColor}
-              />
-            </div>
+              {/* Input Component */}
+              <div className="mt-8 mb-12">
+                <FormInput
+                  type={session.currentQuestion.type}
+                  value={currentAnswer}
+                  onChange={setCurrentAnswer}
+                  onSubmit={handleSubmitAnswer}
+                  options={session.currentQuestion.options}
+                  autoFocus={!session.isLoading}
+                  primaryColor={primaryColor}
+                />
+              </div>
 
-            {/* Action Bar (Buttons) */}
-            <div className="flex items-center gap-4">
-              <button
-                onClick={handleSubmitAnswer}
-                disabled={session.isLoading}
-                style={{ backgroundColor: primaryColor }}
-                className="group text-white px-8 py-3 rounded text-lg font-medium transition-all flex items-center disabled:opacity-50 disabled:cursor-not-allowed shadow-xl shadow-gray-200 hover:opacity-90"
-              >
-                {session.isLoading ? (
-                  <Loader2 className="animate-spin h-5 w-5" />
-                ) : (
-                  <>
-                    OK
-                    <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
-                  </>
-                )}
-              </button>
+              {/* Action Bar (Buttons) */}
+              <div className="flex items-center gap-4">
+                <button
+                  onClick={handleSubmitAnswer}
+                  disabled={session.isLoading}
+                  style={{ backgroundColor: primaryColor }}
+                  className="group text-white px-8 py-3 rounded text-lg font-medium transition-all flex items-center disabled:opacity-50 disabled:cursor-not-allowed hover:opacity-90"
+                >
+                  {session.isLoading ? (
+                    <Loader2 className="animate-spin h-5 w-5" />
+                  ) : (
+                    <>
+                      OK
+                      <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
+                    </>
+                  )}
+                </button>
 
-              {!currentAnswer &&
-                session.currentQuestion.type !== InputType.BOOLEAN && (
-                  <span className="text-sm text-red-400 animate-pulse hidden group-hover:block transition-all">
-                    Input required
-                  </span>
-                )}
-            </div>
-          </motion.div>
-        )}
+                {!currentAnswer &&
+                  session.currentQuestion.type !== InputType.BOOLEAN && (
+                    <span className="text-sm text-red-400 animate-pulse hidden group-hover:block transition-all">
+                      Input required
+                    </span>
+                  )}
+              </div>
+            </motion.div>
+          )}
         </AnimatePresence>
       </div>
 

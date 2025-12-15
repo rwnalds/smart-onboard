@@ -62,6 +62,35 @@ export const generateNextQuestion = async (
     const currentQuestionCount = history.length;
     const maxQuestions = config.maxQuestions || 15;
 
+    // Determine current flow stage if flowConfig exists
+    let flowStageInstructions = '';
+    if (config.flowConfig && config.flowConfig.blocks.length > 0) {
+      const blocks = config.flowConfig.blocks;
+      const questionsPerBlock = Math.ceil(maxQuestions / blocks.length);
+      const currentBlockIndex = Math.min(
+        Math.floor(currentQuestionCount / questionsPerBlock),
+        blocks.length - 1
+      );
+      const currentBlock = blocks[currentBlockIndex];
+
+      flowStageInstructions = `
+      === FLOW STAGE PRIORITY (HIGHEST PRIORITY) ===
+      You are currently in the "${currentBlock.title}" stage of the onboarding flow.
+
+      STAGE DESCRIPTION: ${currentBlock.description}
+
+      CRITICAL INFORMATION GOALS FOR THIS STAGE:
+      ${currentBlock.informationGoals.map((goal, i) => `${i + 1}. ${goal}`).join('\n      ')}
+
+      **YOU MUST PRIORITIZE gathering the information listed above BEFORE moving to other topics.**
+
+      Progress: Stage ${currentBlockIndex + 1} of ${blocks.length}
+
+      All stages in order:
+      ${blocks.map((block, i) => `${i + 1}. ${block.title}: ${block.informationGoals.join(', ')}`).join('\n      ')}
+      `;
+    }
+
     // Construct a context-aware prompt
     const systemInstruction = `
       You are an expert onboarding specialist for "${config.name}", conducting a deep discovery session.
@@ -80,6 +109,8 @@ export const generateNextQuestion = async (
       CONSTRAINTS:
       - Current Question Count: ${currentQuestionCount}
       - Maximum Questions Allowed: ${maxQuestions}
+
+      ${flowStageInstructions}
 
       === QUESTIONING FRAMEWORK ===
 
